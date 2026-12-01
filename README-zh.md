@@ -38,12 +38,11 @@
     最难实现的一个，因为它同时包含了Windows的输入，Linux的输入，且两个系统的输入都有分别的阻塞版和无阻塞版，通过`nodelay`这个参数来控制，默认是`True`
     如果你开了无阻塞输入，那么当你没有按任何按键时，他会返回`None`
     linux下只在纯tty内保证有效
-    以及关于如何获取按下的功能键，你可以使用你所使用的系统对应的映射表  
-    例如Windows是WINDOWSKEYMAP，Linux是LINUXKEYMAP，而MacOS就没有专门的适配了，以及我们目前并未攻克Windows的功能键获取🤔，所以这个功能暂时只支持Linux  
-    你可以像这样使用它
+    以及关于如何获取按下的功能键，你可以使用我们为你准备的功能键映射表
+    你可以像这样使用它，注意，Windows和Linux都是KEYMAP哦
     ```python
     ch = escurses.getch()
-    if ch == escurses.LINUXKEYMAP['KEYUP']:  # KEYUP是上箭头，类似的还有KEYDOWN，F11等，都是全大写，没有下划线哦
+    if ch == escurses.KEYMAP['KEYUP']:  # KEYUP是上箭头，类似的还有KEYDOWN，F11等，都是全大写，没有下划线哦
       # 这里放你的代码
       pass
     ```

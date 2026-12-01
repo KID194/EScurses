@@ -1,0 +1,9 @@
+Tested Platform:
+ - Windows Terminal on Windows 10
+ - Ubuntu Linux 26.04 (on Virtual Machine)
+
+Test report:
+ - Windows:
+   All successful.
+ - Linux:
+   A little Stuck.

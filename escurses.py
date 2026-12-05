@@ -2,7 +2,8 @@
 #
 #    EScurses by KID194
 #
-#    Version: 0.4.2
+#    Version: 0.5.0
+#    Codename: Colorful
 #
 #    Github Repo URL: https://github.com/KID194/EScurses/
 #
@@ -25,6 +26,8 @@ _dirtyRowIndexs = set()
 _previousDirtyRowIndexs = set()
 _fd = None
 _oldSettings = None
+_DRCenabled = True
+_supportTrueColor = False
 
 COLORDEFAULT = 0
 COLORRED = 31
@@ -129,9 +132,19 @@ def frameStart():
     global _frameStartTime
     _frameStartTime = time.perf_counter()
 
-def linuxTerminalCheck():
+def sleepForFrame(fps):
+    frameTime = 1 / fps
+    elapsedTime = time.perf_counter() - _frameStartTime
+    time.sleep(max(0, (frameTime - elapsedTime) - 0.01))
+    while time.perf_counter() - _frameStartTime < 0.01:
+        pass
+
+def checkTTY():
     isTTY = os.isatty(sys.stdin.fileno())
     return isTTY
+
+def linuxTerminalCheck():# <----- !!!!!将在0.5.1被删除!!!!!
+    return checkTTY()
 
 def getTerminalSize():
     scrSize = os.get_terminal_size()
@@ -143,9 +156,14 @@ def resize():
     _screenWidth = scrSize[0]
     _screenHeight = scrSize[1]
 
-def initGame():
+def checkTrueColor():
+    COLORTERM = os.getenv('COLORTERM')
+    supportTrueColor = bool(COLORTERM in ('truecolor', '24bit'))
+    return supportTrueColor
+
+def initProg():
     scrSize = getTerminalSize()
-    global _screenWidth, _screenHeight, _screen
+    global _screenWidth, _screenHeight, _screen, _supportTrueColor
     _screenWidth = scrSize[0]
     _screenHeight = scrSize[1]
     _screen = []
@@ -157,20 +175,49 @@ def initGame():
         _fd = sys.stdin.fileno()
         _oldSettings = termios.tcgetattr(_fd)
         tty.setcbreak(_fd)
+    _supportTrueColor = checkTrueColor()
 
+def exitProg():
+    sys.stdout.write('\033[?25h')
+    sys.stdout.write('\033[?1049h')
+    sys.stdout.write('\033[2J')
+    sys.stdout.flush()
+    if os.name == 'posix':
+        termios.tcsetattr(_fd, termios.TCSADRAIN, _oldSettings)
+    sys.exit()
+
+def initGame():# <----- !!!!!将在0.5.1被删除!!!!!
+    """WARNING: Please use 'initProg' to instead"""
+    initProg()
+
+def exitGame():# <----- !!!!!将在0.5.1被删除!!!!!
+    """WARNING: Please use 'exitProg' to instead"""
+    exitProg()
+
+def enableDRC():
+    global _DRCenabled
+    _DRCenabled = True
+
+def disableDRC():
+    global _DRCenabled
+    _DRCenabled = False
+    
 def clear():
-    sys.stdout.write('\033[1;1H')
     global _screen, _screenWidth, _previousDirtyRowIndexs
     _screen = []
+    sys.stdout.write('\033[1;1H')
     for i in range(_screenHeight):
-            _screen.append([(' ', COLORDEFAULT) for j in range(_screenWidth - 1)])
-    for rowIndex in _previousDirtyRowIndexs:
-        sys.stdout.write(f'\033[{rowIndex + 1};1H' + ' ' * _screenWidth)
-    _previousDirtyRowIndexs.clear()
+        _screen.append([(' ', COLORDEFAULT) for j in range(_screenWidth - 1)])
+    if _DRCenabled:
+        for rowIndex in _previousDirtyRowIndexs:
+            sys.stdout.write(f'\033[{rowIndex + 1};1H' + ' ' * _screenWidth)
+        _previousDirtyRowIndexs.clear()
+    else:
+        sys.stdout.write('\033[2J')
     
 
 def drawChar(x, y, char, color = COLORDEFAULT):
-    global _dirtyRowsIndexs
+    global _dirtyRowIndexs, _screen, _screenWidth, _screenHeight
     if (0 < y <= _screenHeight) and (0 < x < _screenWidth):
         _screen[y-1][x-1] = (char, color)
         _dirtyRowIndexs.add(y-1)
@@ -178,6 +225,19 @@ def drawChar(x, y, char, color = COLORDEFAULT):
 def drawStr(x, y, string, color = COLORDEFAULT):
     for i in range(len(string)):
         drawChar(x + i, y, string[i], color)
+
+def drawRGBChar(x, y, char, r, g, b):
+    global _dirtyRowIndexs, _screen, _screenWidth, _screenHeight
+    if (0 < y <= _screenHeight) and (0 < x < _screenWidth):
+        if _supportTrueColor:
+            _screen[y-1][x-1] = (char, f'38;2;{r};{g};{b}')
+        else:
+            _screen[y-1][x-1] = (char, COLORDEFAULT)
+        _dirtyRowIndexs.add(y-1)
+
+def drawRGBStr(x, y, string, r, g, b):
+    for i in range(len(string)):
+        drawRGBChar(x + i, y, string[i], r, g, b)
 
 def getch(nodelay=True):
     if os.name=='nt':
@@ -251,22 +311,6 @@ def cursorEcho(echo):
         sys.stdout.write('\033[?25h')
     if not echo:
         sys.stdout.write('\033[?25l')
-
-def exitGame():
-    sys.stdout.write('\033[?25h')
-    sys.stdout.write('\033[?1049h')
-    sys.stdout.write('\033[2J')
-    sys.stdout.flush()
-    if os.name == 'posix':
-        termios.tcsetattr(_fd, termios.TCSADRAIN, _oldSettings)
-    sys.exit()
-
-def sleepForFrame(fps):
-    frameTime = 1 / fps
-    elapsedTime = time.perf_counter() - _frameStartTime
-    time.sleep(max(0, (frameTime - elapsedTime) - 0.01))
-    while time.perf_counter() - _frameStartTime < 0.01:
-        pass
 
 def theLifeAndEverythingAndUniverseUltimateAnswer():
     return 42

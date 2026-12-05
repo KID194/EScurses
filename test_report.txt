@@ -5,5 +5,7 @@ Tested Platform:
 Test report:
  - Windows:
    All successful.
+   RGB test successful.
  - Linux:
    A little Stuck.
+   RGB test successful. (Demoted to White)

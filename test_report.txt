@@ -1,11 +1,9 @@
-Tested Platform:
- - Windows Terminal on Windows 10
- - Ubuntu Linux 26.04 (on Virtual Machine)
+Tested Platforms:
+Linux (Ubuntu 26.04 Live Server on VirtualBox)
+Windows (Windows Terminal on Windows 10)
 
 Test report:
- - Windows:
-   All successful.
-   RGB test successful.
- - Linux:
-   A little Stuck.
-   RGB test successful. (Demoted to White)
+  - Windows:
+    successful.
+  - Linux:
+    successful. (No any stuck)

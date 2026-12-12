@@ -133,18 +133,18 @@ def frameStart():
     _frameStartTime = time.perf_counter()
 
 def sleepForFrame(fps):
-    frameTime = 1 / fps
-    elapsedTime = time.perf_counter() - _frameStartTime
-    time.sleep(max(0, (frameTime - elapsedTime) - 0.01))
-    while time.perf_counter() - _frameStartTime < 0.01:
-        pass
+    if os.name == 'nt':
+        frameTime = 1 / fps
+        elapsedTime = time.perf_counter() - _frameStartTime
+        time.sleep(max(0, (frameTime - elapsedTime) - 0.01))
+        while time.perf_counter() - _frameStartTime < 0.01:
+            pass
+    else:
+        time.sleep(1 / fps)
 
 def checkTTY():
     isTTY = os.isatty(sys.stdin.fileno())
     return isTTY
-
-def linuxTerminalCheck():# <----- !!!!!将在0.5.1被删除!!!!!
-    return checkTTY()
 
 def getTerminalSize():
     scrSize = os.get_terminal_size()
@@ -185,14 +185,6 @@ def exitProg():
     if os.name == 'posix':
         termios.tcsetattr(_fd, termios.TCSADRAIN, _oldSettings)
     sys.exit()
-
-def initGame():# <----- !!!!!将在0.5.1被删除!!!!!
-    """WARNING: Please use 'initProg' to instead"""
-    initProg()
-
-def exitGame():# <----- !!!!!将在0.5.1被删除!!!!!
-    """WARNING: Please use 'exitProg' to instead"""
-    exitProg()
 
 def enableDRC():
     global _DRCenabled

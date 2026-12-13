@@ -2,8 +2,7 @@
 #
 #    EScurses by KID194
 #
-#    Version: 0.5.0
-#    Codename: Colorful
+#    Version: 0.5.1
 #
 #    Github Repo URL: https://github.com/KID194/EScurses/
 #

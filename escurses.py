@@ -2,8 +2,8 @@
 #
 #    EScurses by KID194
 #
-#    Version: 0.5.0
-#    Codename: Colorful
+#    Version: 0.6.0
+#    Codename: PhotoFrame
 #
 #    Github Repo URL: https://github.com/KID194/EScurses/
 #
@@ -142,6 +142,40 @@ def sleepForFrame(fps):
     else:
         time.sleep(1 / fps)
 
+def _getImageCharAttr(char, index):
+    try:
+        return char[index]
+    except IndexError:
+        return None
+
+def drawImage(x, y, imageArray):
+    nowX = x
+    nowY = y
+    for line in imageArray:
+        nowX = x
+        for char in line:
+            charHasColor = _getImageCharAttr(char, 1) is not None
+            drawChar(nowX, nowY, char[0], char[1] if charHasColor else COLORDEFAULT)
+            nowX += 1
+        nowY += 1
+
+def drawRGBImage(x, y, imageArray):
+    nowX = x
+    nowY = y
+    for line in imageArray:
+        nowX = x
+        for char in line:
+            charHasRGB = _getImageCharAttr(char, 1) is not None and _getImageCharAttr(char, 2) is not None and _getImageCharAttr(char, 3) is not None
+            charHasColor = _getImageCharAttr(char, 1) is not None
+            if charHasRGB:
+                drawRGBChar(nowX, nowY, char[0], char[1], char[2], char[3])
+            elif charHasColor:
+                drawChar(nowX, nowY, char[0], char[1])
+            else:
+                drawChar(nowX, nowY, char[0])
+            nowX += 1
+        nowY += 1     
+
 def checkTTY():
     isTTY = os.isatty(sys.stdin.fileno())
     return isTTY
@@ -160,6 +194,10 @@ def checkTrueColor():
     COLORTERM = os.getenv('COLORTERM')
     supportTrueColor = bool(COLORTERM in ('truecolor', '24bit'))
     return supportTrueColor
+
+def forceEnableTrueColor():
+    global _supportTrueColor
+    _supportTrueColor = True
 
 def initProg():
     scrSize = getTerminalSize()
@@ -305,4 +343,5 @@ def cursorEcho(echo):
         sys.stdout.write('\033[?25l')
 
 def theLifeAndEverythingAndUniverseUltimateAnswer():
+    # time.sleep((7500000 * 365 * 86400) + (7500000 // 4 - 7500000 // 100 + 7500000 // 400) * 86400)
     return 42

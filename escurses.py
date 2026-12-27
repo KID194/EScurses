@@ -3,7 +3,7 @@
 #    EScurses by KID194
 #
 #    Version: 0.6.0
-#    Codename: PhotoFrame
+#    Codename: ImageOn
 #
 #    Github Repo URL: https://github.com/KID194/EScurses/
 #

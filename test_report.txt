@@ -6,4 +6,4 @@ Test report:
   - Windows:
     successful.
   - Linux:
-    successful. (No any stuck)
+    successful. (drawImage worked successfully)

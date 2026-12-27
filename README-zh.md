@@ -57,6 +57,8 @@
   - **`checkTrueColor()`**
     他会返回一个布尔值，这个布尔值代表终端是否支持真彩，为`True`时表示支持真彩，为`False`时表示不支持真彩
     支持真彩的终端可在终端中显示RGB颜色的字符，如果你调用它返回了`True`，那么你就可以使用`drawRGBChar`等RGB函数了
+  - **`forceEnableTrueColor()`**
+    当你明确已经真的完全确定你的终端真的支持真彩，但`checkTrueColor()`完全眼瞎看不到，那你就可以使用这个函数来强制启用真彩
   - **`drawChar(x, y, char, color)`**  
     它会在指定的`x`和`y`画一个你传入的字符，然后就没了，就这么简单
     至于它的原理......好吧我可以讲讲
@@ -80,8 +82,28 @@
     如果传入`True`，光标又会显示出来
   - **`frameStart()`**  
     如果你想控制帧率，可以试试这个，在每次主循环的开头调用它，切记一定要是最最最开头，前面不能有其他代码，然后配合`sleepForFrame()`使用，就可以控制帧率
-  - **`sleepForFrame`**  
+  - **`sleepForFrame(fps)`**  
     它会通过稍微停顿来将帧率控制到你所传入的帧率，这对某些不想手动写大量计算的人来说是个很好的东西
+  - **`drawImage(x, y, imageArray)`**
+    你可以传入一个数组来使用它，它会把这个数组绘制到屏幕上，以左上角为原点开始绘制
+    你的一个数组应该像这个样子
+    ```python
+    image = [
+      [(' '), ('#', escurses.COLORRED), (' ')],                        # 每个字符都该是元组
+      [('#', escurses.COLORYELLOW), (' '), ('#', escurses.COLORBLUE)], # 一个字符可以携带颜色也可以不携带颜色
+      [(' '), ('#', escurses.COLORGREEN), (' ')]
+    ]
+    ```
+  - **`drawRGBImage(x, y, imageArray)`**
+    这个函数是`drawImage()`的RGB变体，同样，在不支持真彩时它会降级至默认颜色，以及它也支持普通`drawImage()`的数组
+    你的一个数组应该像这个样子
+    ```python
+    image = [
+      [(' '), ('#', 255, 0, 0), (' ')],              # 每个应该使用RGB的字符都该是这样: (字符, R, G, B)
+      [('#', 255, 255, 0), (' '), ('#', 0, 0, 255)],
+      [(' '), ('#', 0, 255, 0), (' ')]
+    ]
+    ```
   - **`theLifeAndEverythingAndUniverseUltimateAnswer()`**  
     我承认它的函数名真的很长，这是个彩蛋函数，无论你怎么调用它都会返回42
 
